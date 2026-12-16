@@ -25,7 +25,10 @@
  #include <ns3/asn1c-types.h>
  #include <vector>
  
- #define JSON_DIAGNOSTICS 1
+  // NB: no JSON_DIAGNOSTICS here -- it adds an m_parent member to
+  // basic_json, so TUs including this header and TUs including
+  // <nlohmann/json.hpp> directly would instantiate std::vector<json>
+  // with different element sizes (ODR violation, SEGV in the CCC parse).
  #define JSON_NO_IO 1
  #include <nlohmann/json.hpp>
  #include <e2sim/e2sm_ccc.hpp>
