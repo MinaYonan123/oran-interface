@@ -25,6 +25,7 @@
 #include <ns3/oran-interface.h>
 #include <ns3/asn1c-types.h>
 #include <ns3/log.h>
+#include <cassert>
 #include <thread>
 #include "encode_e2apv1.hpp"
 #include <unistd.h>
@@ -275,13 +276,21 @@ void E2Termination::DecodeRICActionDefinition(const uint8_t* buffer, size_t size
                         StoreSubscriptionDetail("Test Condition Value",testValue->choice.valueBool);
                         break;
                     case TestCond_Value_PR_valueBitS:
-                        StoreSubscriptionDetail("Test Condition Value", testValue->choice.valueBitS.buf);
+                        // Copy the bytes: the ASN.1 tree is freed below
+                        // (ASN_STRUCT_FREE) and the detail map outlives it.
+                        StoreSubscriptionDetail("Test Condition Value",
+                            std::string(reinterpret_cast<const char*>(testValue->choice.valueBitS.buf),
+                                        static_cast<size_t>(testValue->choice.valueBitS.size)));
                         break;
                     case TestCond_Value_PR_valueOctS:
-                        StoreSubscriptionDetail("Test Condition Value", testValue->choice.valueOctS.buf);
+                        StoreSubscriptionDetail("Test Condition Value",
+                            std::string(reinterpret_cast<const char*>(testValue->choice.valueOctS.buf),
+                                        static_cast<size_t>(testValue->choice.valueOctS.size)));
                         break;
                     case TestCond_Value_PR_valuePrtS:
-                        StoreSubscriptionDetail("Test Condition Value", testValue->choice.valuePrtS.buf);
+                        StoreSubscriptionDetail("Test Condition Value",
+                            std::string(reinterpret_cast<const char*>(testValue->choice.valuePrtS.buf),
+                                        static_cast<size_t>(testValue->choice.valuePrtS.size)));
                         break;
                     case TestCond_Value_PR_valueReal:
                         StoreSubscriptionDetail("Test Condition Value", testValue->choice.valueReal);
